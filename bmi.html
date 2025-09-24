@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+	<title>Calculate BMI & Calories — FitBot</title>
+	<style>
+		:root { --blue:#0d6efd; --white:#ffffff; --text:#e9f2ff; --dark:#0a2a5e; }
+
+		html, body { height:100%; margin:0; }
+
+		body {
+			font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+			background:
+				linear-gradient(160deg, rgba(13,110,253,0.6), rgba(10,88,202,0.6) 60%, rgba(10,42,94,0.6)),
+				url('assetsbackground.jpg') center / cover no-repeat fixed;
+			color: var(--white);
+			display: grid;
+			grid-template-rows: auto 1fr auto;
+			min-height: 100vh;
+		}
+
+		header { padding: 32px 24px 12px; text-align: center; }
+		.site-title { margin: 0; font-size: clamp(2rem, 6vw, 4rem); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+		main { display: grid; place-items: center; padding: 24px; }
+		.title { color: var(--text); margin-bottom: 16px; font-family: "Bebas Neue"; letter-spacing: 1px; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+
+		.form { background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.22); border-radius: 16px; padding: 18px; box-shadow: 0 18px 40px rgba(0,0,0,0.35); width: min(680px, 92vw); }
+		.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+		.field { display: grid; gap: 6px; }
+		label { color: var(--text); font-weight: 600; }
+		input[type="number"] { width: 96%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); color: #fff; }
+		select { width: 96%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); color: #fff; }
+		.actions { display:flex; gap: 10px; margin-top: 14px; }
+		.btn { appearance:none; border:none; background: var(--white); color:#0d3b8e; font-weight:800; padding:10px 16px; border-radius:999px; cursor:pointer; }
+
+		/* Match the Start button style from index.html */
+		.start-button {
+			appearance: none;
+			border: none;
+			background: var(--white);
+			color: #0d3b8e;
+			font-weight: 700;
+			font-size: clamp(1rem, 2.5vw, 1.25rem);
+			padding: 16px 28px;
+			border-radius: 999px;
+			box-shadow: 0 10px 24px rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.08);
+			cursor: pointer;
+			transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+		}
+
+		.start-button:hover { transform: translateY(-1px); box-shadow: 0 14px 28px rgba(0,0,0,0.28), inset 0 -2px 0 rgba(0,0,0,0.1); }
+		.start-button:active { transform: translateY(0); }
+
+		.results { margin-top: 14px; background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); border-radius: 12px; padding: 0 14px; max-height: 0; overflow: hidden; opacity: 0; transition: max-height 360ms ease, opacity 800ms ease, padding 360ms ease; }
+		.results.open { max-height: 1000px; opacity: 1; padding: 14px; }
+		.results .start-button { opacity: 0; transition: opacity 800ms ease 200ms; }
+		.results.open .start-button { opacity: 1; }
+		.results h3 { margin: 4px 0 10px; }
+	</style>
+</head>
+<body>
+	<header>
+		<h1 class="site-title">FitBot</h1>
+	</header>
+
+	<main>
+		<div class="title">Enter your details to calculate BMI and calories</div>
+		<div class="form">
+			<div class="row">
+				<div class="field">
+					<label for="height">Height (cm)</label>
+					<input id="height" type="number" min="80" max="260" step="0.1" placeholder="175" />
+				</div>
+				<div class="field">
+					<label for="weight">Weight (kg)</label>
+					<input id="weight" type="number" min="20" max="400" step="0.1" placeholder="70" />
+				</div>
+			</div>
+			<div class="row" style="margin-top:8px;">
+				<div class="field">
+					<label for="age">Age</label>
+					<input id="age" type="number" min="8" max="100" step="1" placeholder="25" />
+				</div>
+				<div class="field">
+					<label for="goalWeight">Goal weight (kg)</label>
+					<input id="goalWeight" type="number" min="20" max="400" step="0.1" placeholder="68" />
+				</div>
+			</div>
+
+			<div class="actions">
+				<button class="btn" id="calcBtn">Calculate</button>
+				<a class="btn" href="level.html" style="text-decoration:none; background:#e0ecff;">Back</a>
+			</div>
+
+			<div class="results" id="results" style="display:none;">
+				<h3>Results</h3>
+				<div id="bmiLine"></div>
+				<div id="tdeeLine" style="margin-top:6px;"></div>
+				<div id="targets" style="margin-top:6px;"></div>
+				<div class="actions" style="margin-top:14px;">
+					<a id="finalizeBtn" class="start-button" href="calories.html" style="display:none; text-decoration:none;">Finalize</a>
+				</div>
+			</div>
+		</div>
+	</main>
+
+	<footer style="padding:20px 24px 32px; color: var(--text); text-align:center;">
+		<span class="small">We use Mifflin-St Jeor for BMR and activity multipliers for TDEE.</span>
+	</footer>
+
+	<script>
+		const calcBtn = document.getElementById('calcBtn');
+		const resultsEl = document.getElementById('results');
+		const bmiLine = document.getElementById('bmiLine');
+		const tdeeLine = document.getElementById('tdeeLine');
+		const targetsEl = document.getElementById('targets');
+		const finalizeBtn = document.getElementById('finalizeBtn');
+
+		// Helper to map level to activity multiplier automatically
+		function getActivityFromLevel() {
+			try {
+				const lvl = localStorage.getItem('fitbot.level');
+				if (lvl === 'new') return 1.2;
+				if (lvl === 'beginner') return 1.375;
+				if (lvl === 'intermediate') return 1.55;
+				if (lvl === 'advanced') return 1.725;
+			} catch (e) {}
+			return 1.55; // sensible default
+		}
+
+		calcBtn.addEventListener('click', () => {
+			const height = parseFloat(document.getElementById('height').value);
+			const weight = parseFloat(document.getElementById('weight').value);
+			const age = parseInt(document.getElementById('age').value, 10);
+			const goalWeight = parseFloat(document.getElementById('goalWeight').value);
+			const activity = getActivityFromLevel();
+			if (!height || !weight || !age || !goalWeight) { alert('Please enter height, weight, age and goal weight.'); return; }
+
+			let sex = 'male';
+			try { sex = localStorage.getItem('fitbot.gender') || 'male'; } catch (e) { sex = 'male'; }
+			let goalSel = 'lean';
+			try { goalSel = localStorage.getItem('fitbot.goal') || 'lean'; } catch (e) { goalSel = 'lean'; }
+
+			// BMI
+			const heightM = height / 100;
+			const bmi = weight / (heightM * heightM);
+
+			// BMR (Mifflin-St Jeor)
+			const s = sex === 'female' ? -161 : 5;
+			const bmr = 10 * weight + 6.25 * height - 5 * age + s;
+			const tdee = bmr * activity; // maintenance calories now
+
+			// Goal weight maintenance calories (using same age, height, activity)
+			const bmrGoal = 10 * goalWeight + 6.25 * height - 5 * age + s;
+			const tdeeGoal = bmrGoal * activity;
+
+			// Targets
+			const deficit = 500; // approx 0.45 kg/week
+			const surplus = 300; // lean bulk
+			const cutCalories = Math.max(1200, tdee - deficit);
+			const bulkCalories = tdee + surplus;
+
+			bmiLine.textContent = `BMI: ${bmi.toFixed(1)} (${classifyBMI(bmi)})`;
+			tdeeLine.textContent = `Maintenance (TDEE): ${Math.round(tdee)} kcal/day`;
+			targetsEl.innerHTML = `
+				<div>Maintenance now: ~${Math.round(tdee)} kcal/day</div>
+				<div>Intake to maintain goal weight (${goalWeight.toFixed(1)} kg): ~${Math.round(tdeeGoal)} kcal/day</div>
+				<div>For weight loss (approx): ~${Math.round(cutCalories)} kcal/day</div>
+				<div>For weight gain (approx): ~${Math.round(bulkCalories)} kcal/day</div>
+			`;
+
+			// Persist key values
+			try {
+				localStorage.setItem('fitbot.bmi', bmi.toFixed(1));
+				localStorage.setItem('fitbot.tdee', String(Math.round(tdee)));
+				localStorage.setItem('fitbot.goalCalories', String(Math.round(tdeeGoal)));
+			} catch (e) {}
+
+			resultsEl.style.display = 'block';
+			resultsEl.classList.add('open');
+			finalizeBtn.style.display = 'inline-block';
+		});
+
+		function classifyBMI(bmi) {
+			if (bmi < 18.5) return 'Underweight';
+			if (bmi < 25) return 'Normal';
+			if (bmi < 30) return 'Overweight';
+			return 'Obese';
+		}
+	</script>
+</body>
+</html>
+

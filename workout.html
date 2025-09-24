@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+	<title>Workout Plan — FitBot</title>
+	<style>
+		:root { --blue:#0d6efd; --white:#ffffff; --text:#e9f2ff; --dark:#0a2a5e; }
+
+		html, body { height:100%; margin:0; }
+
+		body {
+			font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+			background: url('workout_background.jpg') center / cover no-repeat fixed;
+			color: var(--white);
+			display: grid;
+			grid-template-rows: auto 1fr auto;
+			min-height: 100vh;
+		}
+
+		header { padding: 32px 24px 12px; text-align: center; }
+		.site-title { margin: 0; font-size: clamp(2rem, 6vw, 4rem); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; color:#fff; text-shadow: 0 3px 12px rgba(0,0,0,0.65); display:inline-block; padding: 6px 12px; border-radius: 12px; background: rgba(0,0,0,0.35); }
+		.dash { display:flex; gap:10px; justify-content:center; align-items:center; padding: 8px 12px; }
+		.tab { appearance:none; border:none; background: rgba(0,0,0,0.45); color:#fff; font-weight:700; padding:8px 14px; border-radius:999px; text-decoration:none; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+		.tab:hover { background: rgba(255,255,255,0.22); }
+		.tab.active { background: var(--white); color:#0d3b8e; }
+		.badge { background:#ffd166; color:#0d3b8e; font-weight:800; padding:6px 10px; border-radius:999px; margin-left:8px; }
+
+		main { display: grid; place-items: center; padding: 24px; }
+		.title { color: var(--text); margin-bottom: 16px; font-family: "Bebas Neue"; letter-spacing: 1px; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+		.page-title { color:#ffffff; background: rgba(0,0,0,0.45); text-shadow: 0 2px 10px rgba(0,0,0,0.6); padding: 8px 14px; border-radius: 12px; display: inline-block; }
+
+		.card { background: rgba(0,0,0,0.45); border: 2px solid rgba(255,255,255,0.22); border-radius: 16px; padding: 18px; box-shadow: 0 18px 40px rgba(0,0,0,0.45); width: min(820px, 94vw); }
+		.day-tabs { display:flex; flex-wrap: wrap; gap:8px; margin: 10px 0 16px 0; }
+		.day-tab { background: rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.35); padding:8px 12px; border-radius:999px; cursor:pointer; color:#ffffff; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+		.day-tab.active { background: var(--white); color:#0d3b8e; font-weight:800; }
+		.workout { background: rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:12px; }
+		.workout h3 { margin: 0 0 8px 0; }
+		.workout ul { margin:0; padding-left: 0; list-style: none; }
+		.exercise-item { border-bottom: 1px solid rgba(255,255,255,0.15); }
+		.exercise-item:last-child { border-bottom:none; }
+		.exercise-toggle { width:100%; text-align:left; background: transparent; color:#fff; border:none; padding:10px 8px; cursor:pointer; font-weight:600; }
+		.exercise-toggle:hover { background: rgba(255,255,255,0.08); }
+		.exercise-panel { overflow:hidden; max-height:0; opacity:0; transition: max-height 380ms ease, opacity 380ms ease, padding 280ms ease; padding: 0 8px; }
+		.exercise-panel.open { max-height: 420px; opacity:1; padding: 8px; }
+		.exercise-panel .panel-inner { display:flex; gap:12px; align-items:flex-start; background: rgba(0,0,0,0.28); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:10px; }
+		.exercise-panel img { width:120px; height:120px; object-fit: cover; flex:0 0 120px; border-radius:10px; box-shadow: 0 4px 14px rgba(0,0,0,0.35); background: rgba(255,255,255,0.06); }
+		.guidelines { margin-top:12px; background: rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:12px; }
+		.guidelines ul { margin:0; padding-left:18px; }
+		.exercise-panel p { margin:0; color:#eaf4ff; }
+	</style>
+</head>
+<body>
+	<header>
+		<h1 class="site-title">FitBot</h1>
+		<nav class="dash" aria-label="Primary">
+			<a class="tab" href="calories.html">Calories</a>
+			<a class="tab active" href="workout.html">Workout</a>
+			<a class="tab" href="exercise.html">Exercise</a>
+			<a class="tab" href="coins.html">Coins</a>
+			<span class="badge">Coins: <span id="navCoins">0</span></span>
+		</nav>
+	</header>
+
+	<main>
+		<div class="title page-title">Weekly Split — Monday to Friday</div>
+		<div class="card">
+			<div class="day-tabs">
+				<button class="day-tab" data-day="1">Monday — Push (Chest/Shoulders/Triceps)</button>
+				<button class="day-tab" data-day="2">Tuesday — Pull (Back/Biceps)</button>
+				<button class="day-tab" data-day="3">Wednesday — Legs (Quads/Hams/Glutes)</button>
+				<button class="day-tab" data-day="4">Thursday — Upper (Hypertrophy)</button>
+				<button class="day-tab" data-day="5">Friday — Full Body + Core</button>
+			</div>
+
+			<div id="workoutContainer" class="workout"></div>
+			<div class="guidelines">
+				<h3 style="margin:0 0 6px 0;">Training guidelines</h3>
+				<ul>
+					<li>Warm up 5–10 minutes and ramp sets before heavy lifts.</li>
+					<li>Rest 90–150s for compound sets, 60–90s for accessories.</li>
+					<li>Use progressive overload: add reps or small weight weekly.</li>
+					<li>Stop 1–2 reps before failure on most sets; deload when needed.</li>
+				</ul>
+			</div>
+		</div>
+	</main>
+
+	<footer style="padding:20px 24px 32px; color: var(--text); text-align:center;">
+		<span class="small">Auto-selects today’s plan based on your local weekday.</span>
+	</footer>
+
+	<script>
+		const workouts = {
+			1: { title: 'Monday — Push (Chest/Shoulders/Triceps)', items: [
+				'Barbell Bench Press — 4 sets x 6–8 reps',
+				'Incline Dumbbell Press — 3 x 8–10',
+				'Overhead Shoulder Press — 3 x 6–8',
+				'Lateral Raises — 3 x 12–15',
+				'Cable Flyes — 3 x 12–15',
+				'Triceps Rope Pushdown — 3 x 10–12',
+				'Overhead Triceps Extension — 2 x 12–15'
+			]},
+			2: { title: 'Tuesday — Pull (Back/Biceps)', items: [
+				'Deadlift or Rack Pull — 3 x 3–5',
+				'Lat Pulldown or Pull-ups — 4 x 6–10',
+				'Barbell Row — 3 x 6–8',
+				'Chest Supported Row — 3 x 8–10',
+				'Face Pulls — 3 x 12–15',
+				'Barbell or Dumbbell Curls — 3 x 8–12'
+			]},
+			3: { title: 'Wednesday — Legs (Quads/Hams/Glutes)', items: [
+				'Back Squat — 4 x 5–8',
+				'Romanian Deadlift — 3 x 6–8',
+				'Leg Press — 3 x 10–12',
+				'Walking Lunges — 3 x 10 each leg',
+				'Leg Curl — 3 x 10–12',
+				'Calf Raises — 4 x 12–15'
+			]},
+			4: { title: 'Thursday — Upper (Hypertrophy)', items: [
+				'Incline Bench Press — 4 x 8–10',
+				'Seated Cable Row — 4 x 8–10',
+				'Dumbbell Shoulder Press — 3 x 8–10',
+				'Lat Pulldown — 3 x 10–12',
+				'Chest Flyes — 3 x 12–15',
+				'Hammer Curls — 3 x 10–12',
+				'Triceps Dips or Bench Dips — 3 x 10–12'
+			]},
+			5: { title: 'Friday — Full Body + Core', items: [
+				'Front Squat or Goblet Squat — 3 x 6–8',
+				'Bench Press or Push-ups — 3 x 8–12',
+				'Row Variation — 3 x 8–12',
+				'Hip Hinge (KB swings/RDL) — 3 x 10–12',
+				'Plank — 3 x 45–60s',
+				'Hanging Leg Raises or Crunches — 3 x 12–15'
+			]}
+		};
+
+		function renderDay(day) {
+			const container = document.getElementById('workoutContainer');
+			const plan = workouts[day] || workouts[1];
+			container.innerHTML = '';
+			const h = document.createElement('h3');
+			h.textContent = plan.title;
+			const ul = document.createElement('ul');
+			plan.items.forEach(it => {
+				const li = document.createElement('li');
+				li.className = 'exercise-item';
+				const btn = document.createElement('button');
+				btn.className = 'exercise-toggle';
+				btn.type = 'button';
+				btn.textContent = it;
+				const panel = document.createElement('div');
+				panel.className = 'exercise-panel';
+				const inner = document.createElement('div');
+				inner.className = 'panel-inner';
+				const imgWrap = document.createElement('div');
+				const img = document.createElement('img');
+				img.alt = it;
+				const slug = slugify(it);
+				resolveExerciseImage(img, slug);
+				img.style.cursor = 'pointer';
+				img.title = 'Open details';
+				img.addEventListener('click', () => {
+					window.location.href = `exercise.html?name=${encodeURIComponent(slug)}`;
+				});
+				imgWrap.appendChild(img);
+				const text = document.createElement('div');
+				const p = document.createElement('p');
+				p.textContent = getInstruction(it);
+				text.appendChild(p);
+				inner.appendChild(imgWrap);
+				inner.appendChild(text);
+				panel.appendChild(inner);
+				btn.addEventListener('click', () => { panel.classList.toggle('open'); });
+				li.appendChild(btn);
+				li.appendChild(panel);
+				ul.appendChild(li);
+			});
+			container.appendChild(h);
+			container.appendChild(ul);
+
+			document.querySelectorAll('.day-tab').forEach(btn => btn.classList.toggle('active', String(day) === btn.getAttribute('data-day')));
+		}
+
+		document.querySelectorAll('.day-tab').forEach(btn => btn.addEventListener('click', () => renderDay(parseInt(btn.getAttribute('data-day'), 10))));
+
+		const jsDay = new Date().getDay(); // 0=Sun,1=Mon,...
+		const defaultDay = jsDay >=1 && jsDay <=5 ? jsDay : 1;
+		renderDay(defaultDay);
+
+		function getInstruction(name) {
+			return `${name.replace(/\s+—.*/, '')}: Maintain controlled tempo, full range of motion, and keep the core braced. Choose a load that leaves 1–2 reps in reserve.`;
+		}
+
+		function slugify(text) {
+			return text.toLowerCase().replace(/ —.*$/, '').replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+		}
+
+		function resolveExerciseImage(imgEl, slug) {
+			const noDash = slug.replace(/-/g, '');
+			const under = slug.replace(/-/g, '_');
+			let variants = new Set([slug, noDash, under]);
+			if (slug.endsWith('raises')) {
+				const singular = slug.replace(/raises$/, 'raise');
+				variants.add(singular);
+				variants.add(singular.replace(/-/g,'_'));
+			}
+			// Explicit alias mapping for non-standard file names
+			const aliasMap = {
+				'walking-lunges': 'assets/reverse-deficit-lunge-292x300.png'
+			};
+			const baseList = Array.from(variants);
+			const exts = ['jpg','jpeg','png','webp'];
+			const candidates = [];
+			if (aliasMap[slug]) { candidates.push(aliasMap[slug]); }
+			for (const name of baseList) {
+				for (const ext of exts) {
+					candidates.push(`assets/${name}.${ext}`);
+					candidates.push(`assets/exercises/${name}.${ext}`);
+				}
+			}
+			let idx = 0;
+			function tryNext() {
+				if (idx >= candidates.length) { imgEl.src = 'assets/exercise_placeholder.svg'; return; }
+				imgEl.onerror = () => { idx++; tryNext(); };
+				imgEl.src = candidates[idx];
+			}
+			tryNext();
+		}
+
+		(function updateNavCoins(){ let c=0; try { c=parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0; } catch(e){}; const el=document.getElementById('navCoins'); if(el) el.textContent=String(c); })();
+	</script>
+</body>
+</html>
+
+

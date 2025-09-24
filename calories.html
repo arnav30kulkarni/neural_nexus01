@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+	<title>Calorie Tracker — FitBot</title>
+	<style>
+		:root { --blue:#0d6efd; --white:#ffffff; --text:#e9f2ff; --dark:#0a2a5e; }
+
+		html, body { height:100%; margin:0; }
+
+		body {
+			font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+			background: url('calore_background.jpg') center / cover no-repeat fixed;
+			color: var(--white);
+			display: grid;
+			grid-template-rows: auto 1fr auto;
+			min-height: 100vh;
+		}
+
+		header { padding: 32px 24px 12px; text-align: center; }
+		.site-title { margin: 0; font-size: clamp(2rem, 6vw, 4rem); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+		/* Improve contrast of logo */
+		.site-title { color:#ffffff; text-shadow: 0 3px 12px rgba(0,0,0,0.65); display:inline-block; padding: 6px 12px; border-radius: 12px; background: rgba(0,0,0,0.35); }
+
+		main { display: grid; place-items: center; padding: 24px; }
+		.title { color: var(--text); margin-bottom: 16px; font-family: "Bebas Neue"; letter-spacing: 1px; font-size: clamp(1.6rem, 5vw, 2.4rem); }
+
+		/* Darker page title for readability */
+		.page-title { color:#ffffff; background: rgba(0,0,0,0.45); text-shadow: 0 2px 10px rgba(0,0,0,0.6); padding: 8px 14px; border-radius: 12px; display: inline-block; }
+
+		/* Darker dashboard card for readability */
+		.card { background: rgba(0,0,0,0.45); border: 2px solid rgba(255,255,255,0.22); border-radius: 16px; padding: 18px; box-shadow: 0 18px 40px rgba(0,0,0,0.45); width: min(720px, 94vw); }
+		.row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+		.actions { display:flex; gap: 10px; margin-top: 14px; }
+		.btn { appearance:none; border:none; background: var(--white); color:#0d3b8e; font-weight:800; padding:10px 16px; border-radius:999px; cursor:pointer; }
+		.input { width: 96%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.12); color: #fff; }
+		.input::placeholder { color: #ffffff; opacity: 0.9; }
+
+		/* Darker stat tiles */
+		.stat { background: rgba(0,0,0,0.35); border: 1px solid rgba(255,255,255,0.25); border-radius: 12px; padding: 12px; }
+		.list { margin: 0; padding: 0; list-style: none; }
+		.list li { display:flex; justify-content: space-between; align-items:center; padding:8px 0; border-bottom: 1px solid rgba(255,255,255,0.12); }
+		.list li:last-child { border-bottom: none; }
+		.remove { appearance:none; border:none; background: transparent; color:#ffd5d5; cursor:pointer; font-weight:700; }
+
+		/* Top dash navigation */
+		.dash { display:flex; gap:10px; justify-content:center; align-items:center; padding: 8px 12px; }
+		.tab { appearance:none; border:none; background: rgba(0,0,0,0.45); color:#fff; font-weight:700; padding:8px 14px; border-radius:999px; text-decoration:none; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+		.tab:hover { background: rgba(255,255,255,0.22); }
+		.tab.active { background: var(--white); color:#0d3b8e; }
+		.badge { background:#ffd166; color:#0d3b8e; font-weight:800; padding:6px 10px; border-radius:999px; margin-left:8px; }
+
+		/* Make the calorie browser scrollable */
+		#browserList { max-height: 240px; overflow-y: auto; }
+
+		/* Emphasize big calorie numbers */
+		#goalCals, #currentCals, #remainingCals { color:#ffffff; text-shadow: 0 2px 10px rgba(0,0,0,0.6); }
+	</style>
+</head>
+<body>
+	<header>
+		<h1 class="site-title">FitBot</h1>
+		<nav class="dash" aria-label="Primary">
+			<a class="tab active" href="calories.html">Calories</a>
+			<a class="tab" href="workout.html">Workout</a>
+			<a class="tab" href="exercise.html">Exercise</a>
+			<a id="coinsTab" class="tab" href="coins.html" title="Unlock after hitting remaining 0">Coins</a>
+			<span class="badge">Coins: <span id="navCoins">0</span></span>
+		</nav>
+	</header>
+
+	<main>
+		<div class="title page-title">Daily Calories — Goal vs Intake</div>
+		<div class="card">
+			<div class="row">
+				<div class="stat">
+					<div style="opacity:0.85">Goal calories (from BMI goal)</div>
+					<div id="goalCals" style="font-size:1.6rem; font-weight:800;">0</div>
+				</div>
+				<div class="stat">
+					<div style="opacity:0.85">Current intake (today)</div>
+					<div id="currentCals" style="font-size:1.6rem; font-weight:800;">0</div>
+				</div>
+			</div>
+
+			<div class="stat" style="margin-top:12px;">
+				<div style="opacity:0.85">Remaining</div>
+				<div id="remainingCals" style="font-size:1.6rem; font-weight:800;">0</div>
+			</div>
+
+			<div style="margin-top:14px;">
+			<div style="color:#ffffff; opacity:1; margin-bottom:6px; text-shadow: 0 1px 6px rgba(0,0,0,0.5);">Add what you've eaten</div>
+				<div class="row">
+					<input id="foodName" class="input" type="text" placeholder="e.g., Chicken sandwich" />
+					<input id="foodCals" class="input" type="number" min="0" step="1" placeholder="Calories (e.g., 420)" />
+				</div>
+				<div class="actions">
+					<button id="addItem" class="btn">Add Item</button>
+					<a href="bmi.html" class="btn" style="text-decoration:none; background:#e0ecff;">Back</a>
+				</div>
+			</div>
+
+			<div style="margin-top:12px;">
+				<ul id="itemsList" class="list"></ul>
+			</div>
+
+			<div style="margin-top:18px;">
+			<div class="title" style="margin:0 0 8px 0; font-size:1.4rem; color:#ffffff; text-shadow: 0 1px 6px rgba(0,0,0,0.5);">Calorie Browser (India)</div>
+				<input id="foodSearch" class="input" type="text" placeholder="Search foods, e.g., roti, rice, dal, aloo" />
+				<ul id="browserList" class="list" style="margin-top:8px;"></ul>
+			</div>
+		</div>
+	</main>
+
+	<footer style="padding:20px 24px 32px; color: var(--text); text-align:center;">
+		<span class="small">Values persist locally in your browser. Clear storage to reset.</span>
+	</footer>
+
+	<script>
+		const goalEl = document.getElementById('goalCals');
+		const currentEl = document.getElementById('currentCals');
+		const remainingEl = document.getElementById('remainingCals');
+		const itemsList = document.getElementById('itemsList');
+		const foodName = document.getElementById('foodName');
+		const foodCals = document.getElementById('foodCals');
+		const addItemBtn = document.getElementById('addItem');
+		const foodSearch = document.getElementById('foodSearch');
+		const browserList = document.getElementById('browserList');
+		const coinsTab = document.getElementById('coinsTab');
+        const navCoins = document.getElementById('navCoins');
+
+		// Approx kcal per typical serving unless noted. Values are indicative.
+		const FOODS = [
+			{ name: 'Roti/Chapati (1 medium, 40g)', cals: 120 },
+			{ name: 'Rice, cooked (1 cup, 150g)', cals: 200 },
+			{ name: 'Dal (1 cup)', cals: 180 },
+			{ name: 'Chole/Chana Masala (1 cup)', cals: 260 },
+			{ name: 'Rajma (1 cup)', cals: 230 },
+			{ name: 'Idli (1 piece)', cals: 60 },
+			{ name: 'Dosa (1 medium)', cals: 180 },
+			{ name: 'Upma (1 cup)', cals: 220 },
+			{ name: 'Poha (1 cup)', cals: 200 },
+			{ name: 'Paratha, plain (1 medium)', cals: 240 },
+			{ name: 'Paneer (100g)', cals: 260 },
+			{ name: 'Chicken curry (1 cup)', cals: 300 },
+			{ name: 'Fish curry (1 cup)', cals: 260 },
+			{ name: 'Egg, boiled (1 large)', cals: 78 },
+			{ name: 'Omelette (2 eggs)', cals: 180 },
+			{ name: 'Curd/Dahi (1 cup, 200g)', cals: 140 },
+			{ name: 'Milk, toned (1 cup, 250ml)', cals: 150 },
+			{ name: 'Banana (1 medium)', cals: 105 },
+			{ name: 'Apple (1 medium)', cals: 95 },
+			{ name: 'Orange (1 medium)', cals: 62 },
+			{ name: 'Mango (1 cup pieces)', cals: 100 },
+			{ name: 'Papaya (1 cup pieces)', cals: 55 },
+			{ name: 'Aloo sabzi (1 cup)', cals: 210 },
+			{ name: 'Mixed veg curry (1 cup)', cals: 180 },
+			{ name: 'Bhindi/Okra fry (1 cup)', cals: 160 },
+			{ name: 'Baingan/Brinjal curry (1 cup)', cals: 170 },
+			{ name: 'Palak paneer (1 cup)', cals: 300 },
+			{ name: 'Sambar (1 cup)', cals: 150 },
+			{ name: 'Thepla (1 piece)', cals: 120 },
+			{ name: 'Khichdi (1 cup)', cals: 210 },
+			{ name: 'Biryani, chicken (1 cup)', cals: 290 },
+			{ name: 'Biryani, veg (1 cup)', cals: 250 },
+			{ name: 'Pulao (1 cup)', cals: 240 },
+			{ name: 'Samosa (1 piece)', cals: 260 },
+			{ name: 'Vada pav (1 piece)', cals: 290 },
+			{ name: 'Pav bhaji (1 plate)', cals: 400 },
+			{ name: 'Dhokla (2 pieces)', cals: 150 },
+			{ name: 'Kheer (1/2 cup)', cals: 200 },
+			{ name: 'Gulab Jamun (1 piece)', cals: 150 },
+			{ name: 'Lassi, sweet (250ml)', cals: 260 },
+			{ name: 'Peanuts (30g handful)', cals: 170 },
+			{ name: 'Almonds (10 pieces)', cals: 70 },
+			{ name: 'Cashews (10 pieces)', cals: 90 },
+			{ name: 'Cucumber (1 cup slices)', cals: 16 },
+			{ name: 'Tomato (1 medium)', cals: 22 },
+			{ name: 'Onion (1 medium)', cals: 44 },
+			{ name: 'Carrot (1 medium)', cals: 25 },
+			{ name: 'Spinach/Palak (1 cup cooked)', cals: 40 },
+			{ name: 'Cauliflower/Gobi (1 cup cooked)', cals: 30 },
+			{ name: 'Cabbage (1 cup cooked)', cals: 33 },
+			{ name: 'Green peas (1/2 cup)', cals: 60 }
+		];
+
+		function renderBrowser(list) {
+			browserList.innerHTML = '';
+			list.forEach((it, idx) => {
+				const li = document.createElement('li');
+				const left = document.createElement('div');
+				left.textContent = `${it.name} — ${it.cals} kcal`;
+				const add = document.createElement('button');
+				add.className = 'btn';
+				add.textContent = 'Add';
+				add.style.padding = '6px 12px';
+				add.addEventListener('click', () => {
+					let items = getItems();
+					items.push({ name: it.name, cals: it.cals });
+					saveItems(items);
+					updateTotals();
+				});
+				li.appendChild(left);
+				li.appendChild(add);
+				browserList.appendChild(li);
+			});
+		}
+
+		function filterBrowser() {
+			const q = (foodSearch.value || '').toLowerCase();
+			const filtered = FOODS.filter(f => f.name.toLowerCase().includes(q));
+			renderBrowser(filtered);
+		}
+
+		foodSearch.addEventListener('input', filterBrowser);
+
+		function getTodayKey() {
+			const now = new Date();
+			const y = now.getFullYear();
+			const m = String(now.getMonth()+1).padStart(2,'0');
+			const d = String(now.getDate()).padStart(2,'0');
+			return `fitbot.intake.${y}-${m}-${d}`;
+		}
+
+		function loadState() {
+			let goal = 0;
+			try { goal = parseInt(localStorage.getItem('fitbot.goalCalories') || '0', 10) || 0; } catch (e) {}
+			goalEl.textContent = String(goal);
+
+			let items = [];
+			try { items = JSON.parse(localStorage.getItem(getTodayKey()) || '[]'); } catch (e) { items = []; }
+			let current = items.reduce((sum, it) => sum + (parseInt(it.cals,10)||0), 0);
+			currentEl.textContent = String(current);
+			remainingEl.textContent = String(Math.max(0, goal - current));
+			renderItems(items);
+		}
+
+		function saveItems(items) {
+			try { localStorage.setItem(getTodayKey(), JSON.stringify(items)); } catch (e) {}
+		}
+
+		function renderItems(items) {
+			itemsList.innerHTML = '';
+			items.forEach((it, idx) => {
+				const li = document.createElement('li');
+				const left = document.createElement('div');
+				left.textContent = `${it.name || 'Item'} — ${it.cals} kcal`;
+				const remove = document.createElement('button');
+				remove.className = 'remove';
+				remove.textContent = 'remove';
+				remove.addEventListener('click', () => {
+					let itemsNow = getItems();
+					itemsNow.splice(idx, 1);
+					saveItems(itemsNow);
+					updateTotals();
+				});
+				li.appendChild(left);
+				li.appendChild(remove);
+				itemsList.appendChild(li);
+			});
+		}
+
+		function getItems() {
+			try { return JSON.parse(localStorage.getItem(getTodayKey()) || '[]'); } catch (e) { return []; }
+		}
+
+		function updateTotals() {
+			const goal = parseInt(goalEl.textContent || '0', 10) || 0;
+			const items = getItems();
+			const current = items.reduce((sum, it) => sum + (parseInt(it.cals,10)||0), 0);
+			currentEl.textContent = String(current);
+			remainingEl.textContent = String(Math.max(0, goal - current));
+			renderItems(items);
+			lockOrUnlockCoins(Math.max(0, goal - current));
+		}
+
+		function lockOrUnlockCoins(remaining) {
+			if (remaining === 0) {
+				coinsTab.classList.remove('disabled');
+				coinsTab.removeAttribute('aria-disabled');
+				coinsTab.title = 'Play and earn coins';
+			} else {
+				coinsTab.classList.add('disabled');
+				coinsTab.setAttribute('aria-disabled','true');
+				coinsTab.title = 'Unlock after hitting remaining 0';
+				coinsTab.addEventListener('click', (e) => { if (coinsTab.classList.contains('disabled')) { e.preventDefault(); alert('Finish your calories for today to unlock Coins!'); } });
+			}
+		}
+
+		function updateNavCoins(){
+			let c = 0; try { c = parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0; } catch(e){}
+			navCoins.textContent = String(c);
+		}
+
+		addItemBtn.addEventListener('click', () => {
+			const name = foodName.value.trim();
+			const cals = parseInt(foodCals.value, 10);
+			if (!cals || cals < 0) { alert('Please enter valid calories.'); return; }
+			let items = getItems();
+			items.push({ name, cals });
+			saveItems(items);
+			foodName.value = '';
+			foodCals.value = '';
+			updateTotals();
+		});
+
+		loadState();
+		updateNavCoins();
+		// Ensure initial lock state
+		lockOrUnlockCoins(parseInt(remainingEl.textContent||'0',10)||0);
+		renderBrowser(FOODS);
+	</script>
+</body>
+</html>
+
+

@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+	<title>FitBot — Your AI Fitness Companion</title>
+	<style>
+		:root {
+			--blue:#0d6efd;
+			--white:#ffffff;
+			--text:#e9f2ff;
+			--dark:#0a2a5e;
+		}
+
+		html, body {
+			height:100%;
+			margin:0;
+		}
+
+		body {
+			font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+			background: 
+				linear-gradient(160deg, rgba(13,110,253,0.6), rgba(10,88,202,0.6) 60%, rgba(10,42,94,0.6)),
+				url('assetsbackground.jpg') center / cover no-repeat fixed;
+			color: var(--white);
+			display: grid;
+			grid-template-rows: auto 1fr auto;
+			min-height: 100vh;
+		}
+
+		header {
+			padding: 32px 24px 12px;
+			text-align: center;
+		}
+
+		.site-title {
+			margin: 0;
+			font-size: clamp(2rem, 6vw, 4rem);
+			font-weight: 800;
+			letter-spacing: 1px;
+			text-transform: uppercase;
+		}
+
+		main {
+			display: grid;
+			place-items: center;
+			padding: 24px;
+		}
+
+		.start-button {
+			appearance: none;
+			border: none;
+			background: var(--white);
+			color: #0d3b8e;
+			font-weight: 700;
+			font-size: clamp(1rem, 2.5vw, 1.25rem);
+			padding: 16px 28px;
+			border-radius: 999px;
+			box-shadow: 0 10px 24px rgba(0,0,0,0.25), inset 0 -2px 0 rgba(0,0,0,0.08);
+			cursor: pointer;
+			transition: transform 120ms ease, box-shadow 120ms ease, background 120ms ease;
+		}
+
+		.start-button:hover {
+			transform: translateY(-1px);
+			box-shadow: 0 14px 28px rgba(0,0,0,0.28), inset 0 -2px 0 rgba(0,0,0,0.1);
+		}
+
+		.start-button:active {
+			transform: translateY(0);
+		}
+
+		footer {
+			padding: 20px 24px 32px;
+			color: var(--text);
+			line-height: 1.6;
+		}
+
+		footer .foot-title {
+			font-weight: 800;
+			margin: 0 0 8px;
+			font-size: 1.1rem;
+		}
+
+		footer p {
+			margin: 6px 0;
+		}
+
+		.small {
+			opacity: 0.9;
+			font-size: 0.95rem;
+		}
+
+		.tagline {
+			font-family: "Bebas Neue", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+			font-weight: 700;
+			text-transform: uppercase;
+			letter-spacing: 2px;
+			font-size: clamp(2.2rem, 9vw, 4.25rem);
+			line-height: 1.02;
+			margin-bottom: 16px;
+			text-shadow: 0 6px 22px rgba(0,0,0,0.5);
+		}
+	</style>
+</head>
+<body>
+	<header>
+		<h1 class="site-title">FitBot</h1>
+	</header>
+
+	<main>
+		<div class="tagline">SWEAT NOW SHINE LATER</div>
+		<button class="start-button" onclick="handleStart()">start your journey</button>
+	</main>
+
+	<footer>
+		<p class="foot-title">Why fitness matters</p>
+		<p class="small">Regular exercise improves heart health, strengthens muscles and bones, boosts mood and energy, enhances sleep, and helps manage weight and stress. Consistency is the key to lasting results.</p>
+		<p class="foot-title" style="margin-top:14px;">How this AI helps you achieve it</p>
+		<p class="small">FitBot creates personalized workout planning and food planning based on your goals, schedule, and preferences. It adapts as you progress, offers technique tips, and keeps you accountable with reminders—so you can stay consistent and see results faster.</p>
+	</footer>
+
+	<script>
+		function handleStart() {
+			window.location.href = 'gender.html';
+		}
+	</script>
+</body>
+</html>
+
+

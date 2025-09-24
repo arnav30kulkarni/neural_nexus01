@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+	<title>Select Your Gender — FitBot</title>
+	<style>
+		:root { --blue:#0d6efd; --white:#ffffff; --text:#e9f2ff; --dark:#0a2a5e; }
+
+		html, body { height:100%; margin:0; }
+
+		body {
+			font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+			background:
+				linear-gradient(160deg, rgba(13,110,253,0.6), rgba(10,88,202,0.6) 60%, rgba(10,42,94,0.6)),
+				url('assetsbackground.jpg') center / cover no-repeat fixed;
+			color: var(--white);
+			display: grid;
+			grid-template-rows: auto 1fr auto;
+			min-height: 100vh;
+		}
+
+		header { padding: 32px 24px 12px; text-align: center; }
+		.site-title { margin: 0; font-size: clamp(2rem, 6vw, 4rem); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+		main { display: grid; place-items: center; padding: 24px; }
+		.grid { display: grid; grid-template-columns: repeat(2, minmax(220px, 360px)); gap: 24px; }
+
+		/* Split image selector */
+		.split { position: relative; width: min(900px, 92vw); display: inline-block; }
+		.split img { width: 100%; height: auto; display: block; border-radius: 16px; box-shadow: 0 18px 40px rgba(0,0,0,0.35); border: 2px solid rgba(255,255,255,0.25); }
+		.side {
+			position: absolute; inset: 0 auto 0 0; width: 50%; height: 100%; cursor: pointer; border: 0; background: transparent; z-index: 2;
+		}
+		/* Always render overlay, animate opacity for smooth fade */
+		.side::after {
+			content: ""; position: absolute; inset: 0; background: rgba(0,0,0,0.28); opacity: 0; transition: opacity 200ms ease; pointer-events: none;
+		}
+		.side.selected::after { opacity: 1; }
+		.side.right { left: auto; right: 0; }
+		.side:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+		.badge { position: absolute; bottom: 12px; left: 12px; right: auto; background: rgba(0,0,0,0.5); padding: 6px 10px; border-radius: 999px; font-weight: 700; }
+		.badge.right { left: auto; right: 12px; }
+
+		.card {
+			background: rgba(255,255,255,0.08);
+			border: 2px solid rgba(255,255,255,0.22);
+			border-radius: 16px;
+			padding: 18px 18px 8px;
+			cursor: pointer;
+			transition: transform 140ms ease, box-shadow 140ms ease, background 140ms ease, border-color 140ms ease;
+			box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+			text-align: center;
+		}
+		.card:hover { transform: translateY(-3px); background: rgba(255,255,255,0.12); border-color: rgba(255,255,255,0.34); }
+		.card.selected { outline: 3px solid #fff; background: rgba(255,255,255,0.18); }
+
+		.label { font-family: "Bebas Neue", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; letter-spacing: 1px; font-size: 1.6rem; margin: 6px 0 2px; }
+		.helper { color: var(--text); margin: 8px 0 18px; }
+
+		.actions { margin-top: 22px; display: flex; gap: 12px; justify-content: center; }
+		.btn { appearance: none; border: none; background: var(--white); color: #0d3b8e; font-weight: 800; padding: 12px 18px; border-radius: 999px; cursor: pointer; }
+		.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+		.silhouette { width: 100%; height: auto; display: block; filter: drop-shadow(0 8px 18px rgba(0,0,0,0.35)); }
+	</style>
+</head>
+<body>
+	<header>
+		<h1 class="site-title">FitBot</h1>
+	</header>
+
+	<main>
+		<div class="helper">Choose your profile</div>
+		<div class="split" id="genderSplit" aria-label="Gender selection image">
+			<img src="gender.jpg" alt="Female on left, Male on right" style="display:block; width:100%; height:auto; object-fit: cover; object-position: center;" />
+			<button class="side" data-gender="female" aria-label="Female"></button>
+			<button class="side right" data-gender="male" aria-label="Male"></button>
+			<div class="badge">Female</div>
+			<div class="badge right">Male</div>
+		</div>
+		<div class="actions">
+			<button class="btn" id="continueBtn" disabled>Continue</button>
+			<a href="index.html" class="btn" style="text-decoration:none; background:#e0ecff;">Back</a>
+		</div>
+	</main>
+
+	<footer style="padding:20px 24px 32px; color: var(--text); text-align:center;">
+		<span class="small">Your selection helps personalize your plan.</span>
+	</footer>
+
+	<script>
+		const split = document.getElementById('genderSplit');
+		const continueBtn = document.getElementById('continueBtn');
+		let selectedGender = null;
+
+		split.addEventListener('click', (e) => {
+			const target = e.target.closest('[data-gender]');
+			if (!target) return;
+			select(target.dataset.gender);
+		});
+
+		continueBtn.addEventListener('click', () => {
+			if (!selectedGender) return;
+			try { localStorage.setItem('fitbot.gender', selectedGender); } catch (e) {}
+			window.location.href = 'goal.html';
+		});
+
+		function select(gender) {
+			selectedGender = gender;
+			continueBtn.disabled = false;
+			for (const el of document.querySelectorAll('.side')) el.classList.remove('selected');
+			const target = document.querySelector(`.side${gender === 'male' ? '.right' : ''}`);
+			if (target) target.classList.add('selected');
+		}
+	</script>
+</body>
+</html>
+

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+    <title>Coins — FitBot</title>
+	<style>
+		html, body { height:100%; margin:0; }
+		body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background: url('workout_background.jpg') center / cover no-repeat fixed; color:#fff; display:grid; grid-template-rows:auto 1fr auto; min-height:100vh; }
+		header { padding: 24px 24px 8px; text-align:center; }
+		.site-title { margin:0; font-size: clamp(2rem,6vw,4rem); font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#fff; text-shadow:0 3px 12px rgba(0,0,0,0.65); display:inline-block; padding:6px 12px; border-radius:12px; background: rgba(0,0,0,0.35); }
+		.dash { display:flex; gap:10px; justify-content:center; align-items:center; padding: 8px 12px; }
+		.tab { appearance:none; border:none; background: rgba(0,0,0,0.45); color:#fff; font-weight:700; padding:8px 14px; border-radius:999px; text-decoration:none; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+		.tab:hover { background: rgba(255,255,255,0.22); }
+		.tab.active { background:#fff; color:#0d3b8e; }
+		.badge { background:#ffd166; color:#0d3b8e; font-weight:800; padding:6px 10px; border-radius:999px; margin-left:8px; }
+		main { display:grid; place-items:center; padding:16px; }
+        .card { background: rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.22); border-radius:16px; box-shadow:0 18px 40px rgba(0,0,0,0.45); padding:12px; width:min(860px, 96vw); }
+        canvas { background: rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.22); border-radius:12px; display:block; width:100%; height:420px; }
+        .hud { display:flex; justify-content:space-between; align-items:center; margin:8px 0 6px 0; }
+        .btn { appearance:none; border:none; background:#fff; color:#0d3b8e; font-weight:800; padding:8px 12px; border-radius:999px; cursor:pointer; }
+	</style>
+</head>
+<body>
+	<header>
+		<h1 class="site-title">FitBot</h1>
+		<nav class="dash" aria-label="Primary">
+			<a class="tab" href="calories.html">Calories</a>
+			<a class="tab" href="workout.html">Workout</a>
+			<a class="tab" href="exercise.html">Exercise</a>
+			<a class="tab active" href="coins.html">Coins</a>
+			<span class="badge">Coins: <span id="navCoins">0</span></span>
+		</nav>
+	</header>
+	<main>
+		<div class="card">
+            <div class="hud">
+                <div>Coins: <span id="coins">0</span></div>
+                <button id="spin" class="btn">Spin Wheel</button>
+            </div>
+            <canvas id="game" width="820" height="420"></canvas>
+            <div style="opacity:0.9; margin-top:6px;">Spin the fortune wheel to win between 20 and 200 coins. Coins are saved locally.</div>
+		</div>
+	</main>
+	<footer style="padding: 20px 24px 32px; text-align:center;">Available after Remaining calories is 0 in Calories tab.</footer>
+
+    <script>
+        // Gate: redirect if remaining calories not zero
+        (function gate(){
+            try {
+                const key = (function(){ const now=new Date(); const y=now.getFullYear(); const m=String(now.getMonth()+1).padStart(2,'0'); const d=String(now.getDate()).padStart(2,'0'); return `fitbot.intake.${y}-${m}-${d}`; })();
+                const items = JSON.parse(localStorage.getItem(key) || '[]');
+                const goal = parseInt(localStorage.getItem('fitbot.goalCalories')||'0',10)||0;
+                const current = items.reduce((s,it)=> s + (parseInt(it.cals,10)||0), 0);
+                if (goal - current > 0) { alert('Finish your calories for today to unlock Coins!'); window.location.href = 'calories.html'; }
+            } catch(e){}
+        })();
+
+        const canvas = document.getElementById('game');
+        const ctx = canvas.getContext('2d');
+        const coinsEl = document.getElementById('coins');
+        const spinBtn = document.getElementById('spin');
+        let coins=0; try { coins = parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0; } catch(e){}
+        coinsEl.textContent = coins; (function(){ const el=document.getElementById('navCoins'); if(el) el.textContent=String(coins); })();
+
+        // Fortune wheel config
+        const prizes = [20,40,60,80,100,120,150,200];
+        const colors = ['#F94144','#F3722C','#F8961E','#F9844A','#90BE6D','#43AA8B','#577590','#277DA1'];
+        const center = { x: canvas.width/2, y: canvas.height/2+20 };
+        const radius = Math.min(canvas.width, canvas.height)*0.35;
+        let angle = 0, spinning=false, velocity=0;
+
+        function drawWheel(){
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            ctx.save();
+            ctx.translate(center.x, center.y);
+            ctx.rotate(angle);
+            const seg = (Math.PI*2)/prizes.length;
+            for (let i=0;i<prizes.length;i++){
+                ctx.beginPath();
+                ctx.moveTo(0,0);
+                ctx.fillStyle = colors[i%colors.length];
+                ctx.arc(0,0,radius,i*seg,(i+1)*seg);
+                ctx.closePath();
+                ctx.fill();
+                // text
+                ctx.save();
+                ctx.rotate(i*seg + seg/2);
+                ctx.fillStyle = '#fff';
+                ctx.font = 'bold 22px Segoe UI, Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`+${prizes[i]}`, radius*0.65, 8);
+                ctx.restore();
+            }
+            ctx.restore();
+            // pointer
+            ctx.fillStyle = '#fff';
+            ctx.beginPath();
+            ctx.moveTo(center.x, center.y - radius - 12);
+            ctx.lineTo(center.x-12, center.y - radius + 18);
+            ctx.lineTo(center.x+12, center.y - radius + 18);
+            ctx.closePath();
+            ctx.fill();
+        }
+
+        function step(){
+            if (!spinning) return;
+            angle += velocity;
+            velocity *= 0.985; // friction
+            if (velocity < 0.002) { spinning = false; velocity = 0; award(); return; }
+            requestAnimationFrame(step); drawWheel();
+        }
+
+        function award(){
+            const seg = (Math.PI*2)/prizes.length;
+            // Normalize angle to 0..2PI (pointer at top -> angle offset 0)
+            const normalized = (Math.PI*2 - (angle % (Math.PI*2))) % (Math.PI*2);
+            const index = Math.floor(normalized / seg) % prizes.length;
+            const win = prizes[index];
+            coins += win; coinsEl.textContent = coins;
+            try { localStorage.setItem('fitbot.coins', String(coins)); } catch(e){}
+            spinBtn.disabled = false; spinBtn.textContent = 'Spin Again';
+            alert(`You won ${win} coins!`);
+        }
+
+        spinBtn.addEventListener('click', () => {
+            if (spinning) return;
+            spinBtn.disabled = true; spinBtn.textContent = 'Spinning...';
+            // random initial velocity to vary results
+            velocity = 0.25 + Math.random()*0.15; // rad/frame
+            spinning = true; step();
+        });
+
+        drawWheel();
+    </script>
+</body>
+</html>
+
+

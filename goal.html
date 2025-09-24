@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+	<title>Select Your Goal — FitBot</title>
+	<style>
+		:root { --blue:#0d6efd; --white:#ffffff; --text:#e9f2ff; --dark:#0a2a5e; }
+
+		html, body { height:100%; margin:0; }
+
+		body {
+			font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+			background:
+				linear-gradient(160deg, rgba(13,110,253,0.6), rgba(10,88,202,0.6) 60%, rgba(10,42,94,0.6)),
+				url('assetsbackground.jpg') center / cover no-repeat fixed;
+			color: var(--white);
+			display: grid;
+			grid-template-rows: auto 1fr auto;
+			min-height: 100vh;
+		}
+
+		header { padding: 32px 24px 12px; text-align: center; }
+		.site-title { margin: 0; font-size: clamp(2rem, 6vw, 4rem); font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+
+		main { display: grid; place-items: center; padding: 24px; }
+		.helper { color: var(--text); margin-bottom: 22px; font-family: "Bebas Neue", system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif; letter-spacing: 1px; font-size: clamp(1.6rem, 5.2vw, 2.6rem); }
+		.grid { display: grid; grid-template-columns: repeat(2, minmax(240px, 380px)); gap: 24px; }
+
+		.card { position: relative; border-radius: 16px; overflow: hidden; border: 2px solid rgba(255,255,255,0.25); box-shadow: 0 18px 40px rgba(0,0,0,0.35); cursor: pointer; }
+		.card img { display:block; width:100%; height:100%; object-fit: cover; }
+		.card .label { position:absolute; bottom:10px; left:10px; right:10px; background: rgba(0,0,0,0.5); padding:8px 12px; border-radius:999px; text-align:center; font-weight:800; }
+		.card::after { content:""; position:absolute; inset:0; background: rgba(0,0,0,0.3); opacity:0; transition: opacity 160ms ease; }
+		.card:hover::after, .card.selected::after { opacity: 1; }
+
+		.actions { margin-top: 22px; display: flex; gap: 12px; justify-content: center; }
+		.btn { appearance: none; border: none; background: var(--white); color: #0d3b8e; font-weight: 800; padding: 12px 18px; border-radius: 999px; cursor: pointer; }
+		.btn:disabled { opacity: 0.6; cursor: not-allowed; }
+	</style>
+</head>
+<body>
+	<header>
+		<h1 class="site-title">FitBot</h1>
+	</header>
+
+	<main>
+		<div class="helper" id="helperText">What is your goal body type?</div>
+		<div class="grid" id="goalGrid">
+			<div class="card" data-goal="lean" tabindex="0" role="button" aria-label="Lean">
+				<img src="lean.jpg" alt="Lean physique" />
+				<div class="label">Lean</div>
+			</div>
+			<div class="card" data-goal="muscular" tabindex="0" role="button" aria-label="Muscular">
+				<img src="muscular.jpg" alt="Muscular physique" />
+				<div class="label">Muscular</div>
+			</div>
+		</div>
+		<div class="actions">
+			<button class="btn" id="continueBtn" disabled>Continue</button>
+			<a href="gender.html" class="btn" style="text-decoration:none; background:#e0ecff;">Back</a>
+		</div>
+	</main>
+
+	<footer style="padding:20px 24px 32px; color: var(--text); text-align:center;">
+		<span class="small">We will tailor your plan based on your goal.</span>
+	</footer>
+
+	<script>
+		const goalGrid = document.getElementById('goalGrid');
+		const continueBtn = document.getElementById('continueBtn');
+		const helperText = document.getElementById('helperText');
+		let selectedGoal = null;
+
+		// Keep gender stored; we no longer show it in the header text
+
+		goalGrid.addEventListener('click', (e) => {
+			const card = e.target.closest('.card');
+			if (!card) return;
+			select(card.dataset.goal, card);
+		});
+
+		goalGrid.addEventListener('keydown', (e) => {
+			if (e.key === 'Enter' || e.key === ' ') {
+				const card = e.target.closest('.card');
+				if (card) { e.preventDefault(); select(card.dataset.goal, card); }
+			}
+		});
+
+		continueBtn.addEventListener('click', () => {
+			if (!selectedGoal) return;
+			try { localStorage.setItem('fitbot.goal', selectedGoal); } catch (e) {}
+			window.location.href = 'level.html';
+		});
+
+		function select(goal, cardEl) {
+			selectedGoal = goal;
+			for (const c of document.querySelectorAll('.card')) c.classList.remove('selected');
+			cardEl.classList.add('selected');
+			continueBtn.disabled = false;
+		}
+	</script>
+</body>
+</html>
+

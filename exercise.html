@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+	<title>Exercise Details — FitBot</title>
+	<style>
+		:root { --white:#ffffff; --text:#e9f2ff; }
+		html, body { height:100%; margin:0; }
+		body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background: url('workout_background.jpg') center / cover no-repeat fixed; color: var(--white); display:grid; grid-template-rows:auto 1fr auto; min-height:100vh; }
+		header { padding: 24px 24px 8px; text-align:center; }
+		.site-title { margin:0; font-size: clamp(2rem,6vw,4rem); font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#fff; text-shadow:0 3px 12px rgba(0,0,0,0.65); display:inline-block; padding:6px 12px; border-radius:12px; background: rgba(0,0,0,0.35); }
+		.dash { display:flex; gap:10px; justify-content:center; align-items:center; padding: 8px 12px; }
+		.tab { appearance:none; border:none; background: rgba(0,0,0,0.45); color:#fff; font-weight:700; padding:8px 14px; border-radius:999px; text-decoration:none; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+		.tab:hover { background: rgba(255,255,255,0.22); }
+		.badge { background:#ffd166; color:#0d3b8e; font-weight:800; padding:6px 10px; border-radius:999px; margin-left:8px; }
+		main { display:grid; place-items: center; padding: 16px; }
+		.container { width:min(900px,96vw); background: rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.22); border-radius:16px; box-shadow:0 18px 40px rgba(0,0,0,0.45); padding:16px; }
+		.header { display:flex; gap:16px; align-items:center; }
+		.header img { width:180px; height:180px; object-fit:cover; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.4); background: rgba(255,255,255,0.06); }
+		.title { font-family: "Bebas Neue"; font-size: clamp(1.8rem,5vw,2.8rem); margin:0; }
+		.grid { display:grid; gap:12px; grid-template-columns: 1fr; }
+		.section { background: rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px; }
+		.section h3 { margin:0 0 8px 0; }
+		ul { margin:0; padding-left:18px; }
+		footer { padding: 20px 24px 32px; color:#e9f2ff; text-align:center; }
+		@media (min-width: 880px) { .grid { grid-template-columns: 1fr 1fr; } }
+	</style>
+</head>
+<body>
+	<header>
+		<h1 class="site-title">FitBot</h1>
+		<nav class="dash" aria-label="Primary">
+			<a class="tab" href="calories.html">Calories</a>
+			<a class="tab" href="workout.html">Workout</a>
+			<a class="tab" href="exercise.html">Exercise</a>
+			<a class="tab" href="coins.html">Coins</a>
+			<span class="badge">Coins: <span id="navCoins">0</span></span>
+		</nav>
+	</header>
+	<main>
+		<div class="container">
+			<div class="header">
+				<img id="exImage" alt="Exercise" src="assets/exercise_placeholder.svg" />
+				<h2 id="exTitle" class="title">Exercise</h2>
+			</div>
+			<div class="grid" style="margin-top:12px;">
+				<div class="section">
+					<h3>How to do it</h3>
+					<ul id="exHow"></ul>
+				</div>
+				<div class="section">
+					<h3>Target muscles</h3>
+					<ul id="exMuscles"></ul>
+				</div>
+				<div class="section">
+					<h3>Benefits</h3>
+					<ul id="exBenefits"></ul>
+				</div>
+				<div class="section">
+					<h3>Risks & tips</h3>
+					<ul id="exRisks"></ul>
+				</div>
+				<div class="section">
+					<h3>Equipment & setup</h3>
+					<ul id="exEquip"></ul>
+				</div>
+				<div class="section">
+					<h3>Coaching cues</h3>
+					<ul id="exCues"></ul>
+				</div>
+				<div class="section">
+					<h3>Common mistakes</h3>
+					<ul id="exMistakes"></ul>
+				</div>
+				<div class="section">
+					<h3>Variations & regressions</h3>
+					<ul id="exVariations"></ul>
+				</div>
+			</div>
+		</div>
+	</main>
+	<footer>Replace images in assets/exercises/<name>.jpg to customize.</footer>
+
+	<script>
+		function qs(name){ const url = new URL(window.location.href); return url.searchParams.get(name) || ''; }
+		function titleFromSlug(slug){ return slug.split('-').map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(' '); }
+
+		const DB = {
+			'barbell-bench-press': {
+				muscles:['Chest (pectorals)','Triceps','Front delts'],
+				how:[
+					'Set your eyes under the bar, feet planted, shoulder blades retracted.',
+					'Grip slightly wider than shoulder width and unrack with locked elbows.',
+					'Lower to mid-chest with forearms vertical; press up driving through feet.'
+				],
+				benefits:['Builds pressing strength','Great chest hypertrophy','Transfer to sports'],
+				risks:['Avoid flared elbows','Keep wrists neutral','Use a spotter near max'],
+				equip:['Flat bench','Barbell + plates','J-hooks set to wrist height'],
+				cues:['Squeeze shoulder blades together','Touch chest lightly','Press back and up'],
+				mistakes:['Bouncing off chest','Elbows flaring out','Loose upper back'],
+				variations:['Dumbbell bench press','Incline bench press','Pause bench']
+			},
+			'back-squat': {
+				muscles:['Quads','Glutes','Hamstrings','Core'],
+				how:[
+					'Rack the bar across the upper back, brace core and unrack.',
+					'Sit down between hips and heels until thighs at least parallel.',
+					'Drive up keeping chest tall and knees tracking toes.'
+				],
+				benefits:['Full-body strength','Improves mobility','High hormone response'],
+				risks:['Don’t round lower back','Control depth','Use safety pins if unsure'],
+				equip:['Squat rack','Barbell + plates','Safety pins or spotters'],
+				cues:['Big breath & brace','Knees out over toes','Drive through mid-foot'],
+				mistakes:['Heels lifting','Knees caving','Back collapsing'],
+				variations:['Front squat','Goblet squat','Box squat']
+			}
+		};
+
+		const slug = (qs('name')||'').toLowerCase();
+		const title = slug ? titleFromSlug(slug) : 'Exercise';
+		document.getElementById('exTitle').textContent = title;
+		const img = document.getElementById('exImage');
+		if (slug) {
+			const noDash = slug.replace(/-/g, '');
+			const under = slug.replace(/-/g, '_');
+			let variants = new Set([slug, noDash, under]);
+			if (slug.endsWith('raises')) {
+				const singular = slug.replace(/raises$/, 'raise');
+				variants.add(singular);
+				variants.add(singular.replace(/-/g,'_'));
+			}
+			const baseList = Array.from(variants);
+			const exts = ['jpg','jpeg','png','webp'];
+			const candidates = [];
+			for (const name of baseList) {
+				for (const ext of exts) {
+					candidates.push(`assets/${name}.${ext}`);
+					candidates.push(`assets/exercises/${name}.${ext}`);
+				}
+			}
+			// Explicit alias mapping for images that don't match slug naming
+			const aliasMap = {
+				'walking-lunges': 'assets/reverse-deficit-lunge-292x300.png'
+			};
+			if (aliasMap[slug]) { candidates.unshift(aliasMap[slug]); }
+			let i = 0;
+			function next() { if (i >= candidates.length) { img.src = 'assets/exercise_placeholder.svg'; return; } img.onerror = () => { i++; next(); }; img.src = candidates[i]; }
+			next();
+		}
+
+		const data = DB[slug] || {
+			muscles:['Primary muscles','Secondary muscles'],
+			how:['Maintain controlled tempo','Use full range of motion','Keep core braced'],
+			benefits:['Builds strength','Improves coordination'],
+			risks:['Warm up properly','Progress load gradually'],
+			equip:['Appropriate equipment for the movement'],
+			cues:['Brace the core','Control the eccentric','Own the lockout'],
+			mistakes:['Rushing reps','Poor range of motion'],
+			variations:['Use dumbbells','Reduce load or range']
+		};
+
+		function fillList(id, arr){ const ul = document.getElementById(id); ul.innerHTML=''; arr.forEach(t=>{ const li=document.createElement('li'); li.textContent=t; ul.appendChild(li); }); }
+		fillList('exHow', data.how);
+		fillList('exMuscles', data.muscles);
+		fillList('exBenefits', data.benefits);
+		fillList('exRisks', data.risks);
+		fillList('exEquip', data.equip || []);
+		fillList('exCues', data.cues || []);
+		fillList('exMistakes', data.mistakes || []);
+		fillList('exVariations', data.variations || []);
+
+		(function updateNavCoins(){ let c=0; try { c=parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0; } catch(e){}; const el=document.getElementById('navCoins'); if(el) el.textContent=String(c); })();
+	</script>
+</body>
+</html>
+
+
