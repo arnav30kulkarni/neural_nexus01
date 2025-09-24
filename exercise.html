@@ -6,6 +6,231 @@
 	<link rel="preconnect" href="https://fonts.googleapis.com">
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+	<title>Exercise — FitBot</title>
+	<style>
+		:root { --white:#ffffff; --text:#e9f2ff; }
+		html, body { height:100%; margin:0; }
+		body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background: url('workout_background.jpg') center / cover no-repeat fixed; color: var(--white); display:grid; grid-template-rows:auto 1fr auto; min-height:100vh; }
+		header { padding: 24px 24px 8px; text-align:center; }
+		.site-title { margin:0; font-size: clamp(2rem,6vw,4rem); font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#fff; text-shadow:0 3px 12px rgba(0,0,0,0.65); display:inline-block; padding:6px 12px; border-radius:12px; background: rgba(0,0,0,0.35); }
+		.dash { display:flex; gap:10px; justify-content:center; align-items:center; padding: 8px 12px; }
+		.tab { appearance:none; border:none; background: rgba(0,0,0,0.45); color:#fff; font-weight:700; padding:8px 14px; border-radius:999px; text-decoration:none; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+		.tab:hover { background: rgba(255,255,255,0.22); }
+		.badge { background:#ffd166; color:#0d3b8e; font-weight:800; padding:6px 10px; border-radius:999px; margin-left:8px; }
+		main { display:grid; place-items:center; padding:16px; }
+		.container { width:min(1000px,96vw); background: rgba(0,0,0,0.55); border:1px solid rgba(255,255,255,0.22); border-radius:16px; box-shadow:0 18px 40px rgba(0,0,0,0.45); padding:16px; }
+		.header { display:flex; gap:16px; align-items:center; }
+		.header img { width:220px; height:220px; object-fit:cover; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,0.4); background: rgba(255,255,255,0.06); }
+		.title { font-family:"Bebas Neue"; font-size: clamp(1.8rem,5vw,2.8rem); margin:0; }
+		.meta { opacity:0.9; }
+		.grid { display:grid; gap:12px; grid-template-columns: 1fr; margin-top:12px; }
+		.section { background: rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.18); border-radius:12px; padding:12px; }
+		.section h3 { margin:0 0 8px 0; }
+		ul { margin:0; padding-left:18px; }
+		@media (min-width: 960px) { .grid { grid-template-columns: 1fr 1fr; } }
+	</style>
+</head>
+<body>
+	<header>
+		<h1 class="site-title">FitBot</h1>
+		<nav class="dash" aria-label="Primary">
+			<a class="tab" href="calories.html">Calories</a>
+			<a class="tab" href="workout.html">Workout</a>
+			<a class="tab" href="coins.html">Coins</a>
+			<a class="tab" href="cheat.html">Cheat Day</a>
+			<span class="badge">Coins: <span id="navCoins">0</span></span>
+		</nav>
+	</header>
+	<main>
+		<div class="container">
+			<div class="header">
+				<img id="exImage" alt="Exercise" src="assets/exercise_placeholder.svg" />
+				<div>
+					<h2 id="exTitle" class="title">Exercise</h2>
+					<div id="exMeta" class="meta"></div>
+				</div>
+			</div>
+			<div class="grid">
+				<div class="section"><h3>How to do it</h3><ul id="exHow"></ul></div>
+				<div class="section"><h3>Target muscles</h3><ul id="exMuscles"></ul></div>
+				<div class="section"><h3>Equipment & setup</h3><ul id="exEquip"></ul></div>
+				<div class="section"><h3>Coaching cues</h3><ul id="exCues"></ul></div>
+				<div class="section"><h3>Common mistakes</h3><ul id="exMistakes"></ul></div>
+				<div class="section"><h3>Variations & regressions</h3><ul id="exVariations"></ul></div>
+				<div class="section"><h3>Programming tips</h3><ul id="exProgramming"></ul></div>
+				<div class="section"><h3>Risks & safety</h3><ul id="exRisks"></ul></div>
+			</div>
+		</div>
+	</main>
+	<footer style="padding:20px 24px 32px; text-align:center;">Add custom images in assets/ or assets/exercises/ to override.</footer>
+
+	<script>
+		function qs(name){ const u=new URL(window.location.href); return u.searchParams.get(name)||''; }
+		function titleFromSlug(slug){ return slug.split('-').map(s=>s.charAt(0).toUpperCase()+s.slice(1)).join(' '); }
+
+		const slug = (qs('name')||'').toLowerCase();
+		const title = slug ? titleFromSlug(slug.replace(/-or-.*/,'')) : 'Exercise';
+		document.getElementById('exTitle').textContent = title;
+		document.getElementById('exMeta').textContent = slug ? `ID: ${slug}` : '';
+
+		(function loadCoins(){ let c=0; try{c=parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0;}catch(e){}; document.getElementById('navCoins').textContent=String(c); window.addEventListener('storage',(e)=>{ if(e.key==='fitbot.coins'){ let v=0; try{v=parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0;}catch(e){} document.getElementById('navCoins').textContent=String(v);} }); })();
+
+		// Resolve image with many fallbacks and explicit aliases
+		const img = document.getElementById('exImage');
+		if (slug) {
+			const noDash = slug.replace(/-/g,'');
+			const under = slug.replace(/-/g,'_');
+			let variants = new Set([slug, noDash, under]);
+			if (slug.endsWith('raises')) { const singular = slug.replace(/raises$/, 'raise'); variants.add(singular); variants.add(singular.replace(/-/g,'_')); }
+			const aliasMap = {
+				'walking-lunges': 'assets/reverse-deficit-lunge-292x300.png',
+				'front-squat-or-goblet-squat': 'assets/friday/front squat.jpg',
+				'bench-press-or-push-ups': 'assets/friday/Bench press.jpg',
+				'plank': 'assets/friday/plank.jpg',
+				'hanging-leg-raises-or-crunches': 'assets/friday/hanging leg rises.jpg',
+				'hip-hinge-kb-swings-rdl': 'assets/friday/hip hinge.jpg',
+				'row-variation': 'assets/friday/row variation.jpg',
+				'deadlift-or-rack-pull': [
+					'assets/tuesday/barbell row.jpg',
+					'assets/tuesday/rack pull.jpg'
+				],
+				'barbell-or-dumbbell-curls': 'assets/tuesday/bumble curl.jpg',
+				'chest-supported-row': 'assets/tuesday/chest supported.jpg',
+				'face-pulls': 'assets/tuesday/face pull.jpg',
+				'lat-pulldown-or-pull-ups': 'assets/tuesday/lat pulldown.jpg'
+			};
+			// Monday (Push) explicit image mappings
+			aliasMap['barbell-bench-press'] = 'assets/monday/barbell bench press.jpg';
+			aliasMap['incline-dumbbell-press'] = 'assets/monday/incline dumbell press.jpg';
+			aliasMap['overhead-shoulder-press'] = 'assets/monday/overhead shoulder press.jpg';
+			aliasMap['lateral-raises'] = 'assets/monday/lateral rises.jpg';
+			aliasMap['cable-flyes'] = 'assets/monday/cable flyes.jpg';
+			aliasMap['triceps-rope-pushdown'] = 'assets/monday/triceps row push down.jpg';
+			aliasMap['overhead-triceps-extension'] = 'assets/monday/overhead tricep extensions.jpg';
+
+			// Thursday (Upper hypertrophy)
+			aliasMap['seated-cable-row'] = 'assets/thursday/seated clable row.jpg';
+			aliasMap['lat-pulldown'] = 'assets/thursday/lat pulldown.jpg';
+			aliasMap['incline-bench-press'] = 'assets/thursday/incline bench press.jpg';
+			aliasMap['hammer-curls'] = 'assets/thursday/hammer curl.jpg';
+			aliasMap['dumbbell-shoulder-press'] = 'assets/thursday/dumbbell shoulder press.jpg';
+			aliasMap['chest-flyes'] = 'assets/thursday/chest flies.jpg';
+			aliasMap['triceps-dips-or-bench-dips'] = 'assets/thursday/bench dips.jpg';
+			const exts = ['jpg','jpeg','png','webp'];
+			const candidates = [];
+			if (aliasMap[slug]) { const v=aliasMap[slug]; if(Array.isArray(v)){ v.forEach(p=>candidates.push(p)); } else { candidates.push(v); } }
+			for (const name of Array.from(variants)) {
+				for (const ext of exts) { candidates.push(`assets/${name}.${ext}`); candidates.push(`assets/exercises/${name}.${ext}`); }
+			}
+			let i=0; function next(){ if(i>=candidates.length){ img.src='assets/exercise_placeholder.svg'; return;} img.onerror=()=>{i++; next();}; img.src=candidates[i]; }
+			next();
+		}
+
+		const DB = {
+			'barbell-bench-press': {
+				muscles:['Chest','Triceps','Front delts'],
+				how:['Eyes under bar, feet planted','Lower to mid-chest with control','Press back and up, keep wrists neutral'],
+				equip:['Flat bench','Barbell + plates','J-hooks at wrist height'],
+				cues:['Scapulae retracted','Touch chest lightly','Drive through feet'],
+				mistakes:['Bouncing off chest','Elbows flaring','Loose upper back'],
+				variations:['Dumbbell bench','Incline bench','Pause bench'],
+				programming:['Heavy sets 3–5 reps early week','Hypertrophy 8–12 reps later week'],
+				risks:['Use spotter near max','Avoid shoulder pain positions']
+			},
+			'bench-press-or-push-ups': {
+				muscles:['Chest','Triceps','Front delts'],
+				how:['Set up tight on bench','Lower with vertical forearms','Press to lockout'],
+				equip:['Bench + barbell or push-up floor'],
+				cues:['Brace core','Squeeze bar','Even bar path'],
+				mistakes:['Bouncing bar','Loose wrists'],
+				variations:['Dumbbells','Tempo reps','Paused reps'],
+				programming:['3–4 sets of 6–10 reps'],
+				risks:['Shoulder irritation if flared elbows']
+			},
+			'back-squat': {
+				muscles:['Quads','Glutes','Hamstrings','Core'],
+				how:['Brace and descend to parallel','Knees track toes','Drive through mid-foot'],
+				equip:['Rack, barbell, plates','Safety pins'],
+				cues:['Big breath & brace','Knees out','Chest tall'],
+				mistakes:['Heels lifting','Knees caving'],
+				variations:['High-bar','Low-bar','Box squat'],
+				programming:['5x5 strength or 3x8 hypertrophy'],
+				risks:['Use pins/spotters','Control depth']
+			},
+			'front-squat-or-goblet-squat': {
+				muscles:['Quads','Core'],
+				how:['Elbows high, torso tall','Sit between hips and heels','Stand driving knees out'],
+				equip:['Barbell or dumbbell/kettlebell'],
+				cues:['Ribs down, elbows up','Mid-foot balance'],
+				mistakes:['Elbows dropping','Heels rising'],
+				variations:['Front squat','Goblet squat','Paused front squat'],
+				programming:['3–4 sets of 4–8 reps'],
+				risks:['Wrist strain if rack position collapses']
+			},
+			'hip-hinge-kb-swings-rdl': {
+				muscles:['Glutes','Hamstrings','Spinal erectors'],
+				how:['Push hips back keeping spine neutral','Lower until hamstrings stretch','Drive hips forward to stand tall'],
+				equip:['Barbell or kettlebell'],
+				cues:['Long spine','Hips back then forward','Shins nearly vertical'],
+				mistakes:['Rounding back','Squatting instead of hinging'],
+				variations:['Kettlebell swing','Single-leg RDL'],
+				programming:['3–4 sets of 6–10 reps (RDL) or 15–20 swings'],
+				risks:['Avoid hyperextending at lockout']
+			},
+			'plank': {
+				muscles:['Core (anti-extension)'],
+				how:['Elbows under shoulders','Brace glutes and abs','Hold neutral line'],
+				equip:['Mat'],
+				cues:['Ribs down','Squeeze glutes'],
+				mistakes:['Sagging hips','Neck craning'],
+				variations:['Side plank','Plank with reach'],
+				programming:['3 x 30–60s holds'],
+				risks:['Stop if back pain occurs']
+			},
+			'hanging-leg-raises-or-crunches': {
+				muscles:['Abdominals','Hip flexors'],
+				how:['Hang with shoulders active','Raise knees to chest or legs to 90°','Lower under control'],
+				equip:['Pull-up bar'],
+				cues:['Posterior pelvic tilt at top'],
+				mistakes:['Swinging momentum'],
+				variations:['Captain’s chair','Floor crunches'],
+				programming:['3–4 sets of 10–15 reps'],
+				risks:['Avoid hip flexor strain; don’t swing']
+			}
+		};
+
+		const data = DB[slug] || {
+			muscles:['Primary muscles','Secondary muscles'],
+			how:['Controlled tempo','Full range of motion','Brace core and breathe'],
+			equip:['Appropriate equipment'],
+			cues:['Neutral spine','Stable base'],
+			mistakes:['Rushing reps','Partial range'],
+			variations:['Use dumbbells','Reduce load or range'],
+			programming:['2–4 days/week depending on split'],
+			risks:['Warm up thoroughly','Progress gradually']
+		};
+
+		function fill(id, arr){ const el=document.getElementById(id); el.innerHTML=''; (arr||[]).forEach(t=>{ const li=document.createElement('li'); li.textContent=t; el.appendChild(li); }); }
+		fill('exHow', data.how);
+		fill('exMuscles', data.muscles);
+		fill('exEquip', data.equip);
+		fill('exCues', data.cues);
+		fill('exMistakes', data.mistakes);
+		fill('exVariations', data.variations);
+		fill('exProgramming', data.programming);
+		fill('exRisks', data.risks);
+	</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
 	<title>Exercise Details — FitBot</title>
 	<style>
 		:root { --white:#ffffff; --text:#e9f2ff; }
@@ -38,6 +263,7 @@
 			<a class="tab" href="workout.html">Workout</a>
 			<a class="tab" href="exercise.html">Exercise</a>
 			<a class="tab" href="coins.html">Coins</a>
+			<a class="tab" href="cheat.html">Cheat Day</a>
 			<span class="badge">Coins: <span id="navCoins">0</span></span>
 		</nav>
 	</header>
@@ -125,7 +351,7 @@
 		document.getElementById('exTitle').textContent = title;
 		const img = document.getElementById('exImage');
 		if (slug) {
-			const noDash = slug.replace(/-/g, '');
+            const noDash = slug.replace(/-/g, '');
 			const under = slug.replace(/-/g, '_');
 			let variants = new Set([slug, noDash, under]);
 			if (slug.endsWith('raises')) {
@@ -133,9 +359,17 @@
 				variants.add(singular);
 				variants.add(singular.replace(/-/g,'_'));
 			}
-			const baseList = Array.from(variants);
+            const baseList = Array.from(variants);
+            const aliasMap = {
+                'front-squat-or-goblet-squat': 'assets/friday/front squat.jpg',
+                'bench-press-or-push-ups': 'assets/friday/Bench press.jpg',
+                'plank': 'assets/friday/plank.jpg',
+                'hanging-leg-raises-or-crunches': 'assets/friday/hanging leg rises.jpg',
+                'hip-hinge-kb-swings-rdl': 'assets/friday/hip hinge.jpg'
+            };
 			const exts = ['jpg','jpeg','png','webp'];
 			const candidates = [];
+            if (aliasMap[slug]) { candidates.push(aliasMap[slug]); }
 			for (const name of baseList) {
 				for (const ext of exts) {
 					candidates.push(`assets/${name}.${ext}`);
@@ -174,6 +408,7 @@
 		fillList('exVariations', data.variations || []);
 
 		(function updateNavCoins(){ let c=0; try { c=parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0; } catch(e){}; const el=document.getElementById('navCoins'); if(el) el.textContent=String(c); })();
+window.addEventListener('storage', (e)=>{ if (e.key==='fitbot.coins') { const el=document.getElementById('navCoins'); if(el){ let c=0; try{c=parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0;}catch(e){} el.textContent=String(c);} } });
 	</script>
 </body>
 </html>

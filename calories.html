@@ -68,8 +68,9 @@
 		<nav class="dash" aria-label="Primary">
 			<a class="tab active" href="calories.html">Calories</a>
 			<a class="tab" href="workout.html">Workout</a>
-			<a class="tab" href="exercise.html">Exercise</a>
 			<a id="coinsTab" class="tab" href="coins.html" title="Unlock after hitting remaining 0">Coins</a>
+			<a class="tab" href="cheat.html">Cheat Day</a>
+			<a class="tab" href="credits.html" style="margin-left:auto;">Credits</a>
 			<span class="badge">Coins: <span id="navCoins">0</span></span>
 		</nav>
 	</header>
@@ -296,6 +297,11 @@
 			let c = 0; try { c = parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0; } catch(e){}
 			navCoins.textContent = String(c);
 		}
+
+		// Live update coins badge across tabs/pages
+		window.addEventListener('storage', (e) => {
+			if (e.key === 'fitbot.coins') { updateNavCoins(); }
+		});
 
 		addItemBtn.addEventListener('click', () => {
 			const name = foodName.value.trim();

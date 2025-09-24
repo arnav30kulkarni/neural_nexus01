@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8" />
+	<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+	<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+	<title>Cheat Day — FitBot</title>
+	<style>
+		html, body { height:100%; margin:0; }
+		body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial; background: url('workout_background.jpg') center / cover no-repeat fixed; color:#fff; display:grid; grid-template-rows:auto 1fr auto; min-height:100vh; }
+		header { padding: 24px 24px 8px; text-align:center; }
+		.site-title { margin:0; font-size: clamp(2rem,6vw,4rem); font-weight:800; letter-spacing:1px; text-transform:uppercase; color:#fff; text-shadow:0 3px 12px rgba(0,0,0,0.65); display:inline-block; padding:6px 12px; border-radius:12px; background: rgba(0,0,0,0.35); }
+		.dash { display:flex; gap:10px; justify-content:center; align-items:center; padding: 8px 12px; }
+		.tab { appearance:none; border:none; background: rgba(0,0,0,0.45); color:#fff; font-weight:700; padding:8px 14px; border-radius:999px; text-decoration:none; box-shadow: 0 6px 16px rgba(0,0,0,0.35); }
+		.tab:hover { background: rgba(255,255,255,0.22); }
+		.tab.active { background:#fff; color:#0d3b8e; }
+		.badge { background:#ffd166; color:#0d3b8e; font-weight:800; padding:6px 10px; border-radius:999px; margin-left:8px; }
+		main { display:grid; place-items:center; padding:16px; }
+		.card { background: rgba(0,0,0,0.5); border:1px solid rgba(255,255,255,0.22); border-radius:16px; box-shadow:0 18px 40px rgba(0,0,0,0.45); padding:16px; width:min(860px, 96vw); }
+		.btn { appearance:none; border:none; background:#fff; color:#0d3b8e; font-weight:800; padding:10px 14px; border-radius:999px; cursor:pointer; }
+		.grid { display:grid; gap:12px; grid-template-columns: 1fr; }
+		.item { background: rgba(0,0,0,0.35); border:1px solid rgba(255,255,255,0.2); border-radius:12px; padding:12px; display:flex; justify-content:space-between; align-items:center; }
+		.fireworks { pointer-events:none; position: fixed; inset:0; overflow:hidden; }
+		.spark { position:absolute; width:6px; height:6px; border-radius:50%; background:#ffd166; box-shadow:0 0 10px #ffd166, 0 0 20px #ffd166; }
+		.big { text-align:center; font-family:'Bebas Neue'; font-size: clamp(2rem,5vw,3rem); margin-top:10px; }
+		@media (min-width: 720px) { .grid { grid-template-columns: 1fr 1fr; } }
+	</style>
+</head>
+<body>
+	<header>
+		<h1 class="site-title">FitBot</h1>
+		<nav class="dash" aria-label="Primary">
+			<a class="tab" href="calories.html">Calories</a>
+			<a class="tab" href="workout.html">Workout</a>
+			<a class="tab" href="coins.html">Coins</a>
+			<a class="tab active" href="cheat.html">Cheat Day</a>
+			<a class="tab" href="credits.html" style="margin-left:auto;">Credits</a>
+			<span class="badge">Coins: <span id="navCoins">0</span></span>
+		</nav>
+	</header>
+	<main>
+		<div class="card">
+			<h2 style="margin:0 0 8px 0;">Exchange 1000 coins for a 5-day Cheat Pass</h2>
+			<div style="display:flex; gap:10px; align-items:center;">
+				<button id="exchange" class="btn">Exchange 1000 Coins</button>
+				<div>Available passes: <span id="passes">0</span></div>
+			</div>
+			<div id="message" class="big" style="display:none;">Enjoy your cheat day!</div>
+			<div class="grid" style="margin-top:12px;">
+				<div class="item"><div>Fast food (cost: 2 passes)</div><button class="btn redeem" data-cost="2">Redeem</button></div>
+				<div class="item"><div>Candy (cost: 1 pass)</div><button class="btn redeem" data-cost="1">Redeem</button></div>
+				<div class="item"><div>Whole cake (cost: 5 passes)</div><button class="btn redeem" data-cost="5">Redeem</button></div>
+				<div class="item"><div>Donuts (cost: 2 passes)</div><button class="btn redeem" data-cost="2">Redeem</button></div>
+			</div>
+		</div>
+		<div class="fireworks" id="fw"></div>
+	</main>
+	<footer style="padding: 20px 24px 32px; text-align:center;">Passes are stored locally. Treat responsibly!</footer>
+
+	<script>
+    let coins=0; try { coins=parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0; } catch(e){}
+    document.getElementById('navCoins').textContent = String(coins);
+    window.addEventListener('storage', (e)=>{ if (e.key==='fitbot.coins') { let c=0; try{c=parseInt(localStorage.getItem('fitbot.coins')||'0',10)||0;}catch(e){} document.getElementById('navCoins').textContent=String(c); } });
+		let passes=0; try { passes=parseInt(localStorage.getItem('fitbot.cheatPasses')||'0',10)||0; } catch(e){}
+		const passesEl = document.getElementById('passes');
+		passesEl.textContent = String(passes);
+
+		function save(){ try { localStorage.setItem('fitbot.coins', String(coins)); localStorage.setItem('fitbot.cheatPasses', String(passes)); } catch(e){} }
+
+		function fireworks(){
+			const container = document.getElementById('fw');
+			container.innerHTML = '';
+			for(let i=0;i<80;i++){
+				const s = document.createElement('div');
+				s.className = 'spark';
+				s.style.left = Math.random()*100+'%';
+				s.style.top = Math.random()*100+'%';
+				const dx = (Math.random()-0.5)*2; const dy = (Math.random()-0.5)*2;
+				s.animate([
+					{ transform:`translate(0,0) scale(1)`, opacity:1 },
+					{ transform:`translate(${dx*200}px, ${dy*200}px) scale(0)`, opacity:0 }
+				], { duration: 1400 + Math.random()*800, easing:'ease-out' });
+				container.appendChild(s);
+			}
+			setTimeout(()=>{ container.innerHTML=''; }, 2200);
+		}
+
+		document.getElementById('exchange').addEventListener('click', () => {
+			if (coins < 1000) { alert('You need 1000 coins.'); return; }
+			coins -= 1000; passes += 5; save();
+			document.getElementById('navCoins').textContent = String(coins);
+			passesEl.textContent = String(passes);
+			const msg = document.getElementById('message'); msg.style.display = 'block'; msg.textContent = 'Enjoy your cheat day!';
+			fireworks();
+		});
+
+		document.querySelectorAll('.redeem').forEach(btn => btn.addEventListener('click', () => {
+			const cost = parseInt(btn.getAttribute('data-cost'),10);
+			if (passes < cost) { alert('Not enough passes.'); return; }
+			passes -= cost; save(); passesEl.textContent = String(passes);
+			alert('Redeemed! Enjoy.');
+		}));
+	</script>
+</body>
+</html>
+
+
